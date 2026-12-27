@@ -1,0 +1,452 @@
+/* ==========================================================================
+   layout.css
+   Clean, spacious tabbed layout with zero nested-box clutter.
+   ========================================================================== */
+
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.brand-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.brand-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Segmented Top View Switcher */
+.view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-muted);
+    border-radius: 10px;
+}
+
+.view-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.view-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.view-tab-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.nav-status-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Main Container & Views */
+.app-main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px 36px;
+}
+
+.view-panel {
+    display: none;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.view-panel.active {
+    display: flex;
+}
+
+/* Clean Flat Panels */
+.panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.panel-title {
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+}
+
+.panel-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.panel-header-row .panel-title {
+    margin-bottom: 2px;
+}
+
+/* View 1: Focused 3-Column Simulator Workspace */
+.workspace-grid {
+    display: grid;
+    grid-template-columns: 255px minmax(460px, 1fr) 330px;
+    gap: 18px;
+    align-items: start;
+}
+
+.sidebar-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Collapsible Advanced Drawer */
+.advanced-drawer {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+}
+
+.advanced-drawer summary {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.advanced-drawer summary::after {
+    content: "▸";
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+}
+
+.advanced-drawer[open] summary::after {
+    transform: rotate(90deg);
+}
+
+.drawer-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Center Stage Panel */
+.stage-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.playback-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.playback-primary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Remove nested box around SVG table */
+.stage-panel .table-stage-wrap {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2px 0;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.legend-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.swatch-thinking { background: var(--state-thinking); }
+.swatch-hungry { background: var(--state-hungry); }
+.swatch-waiting { background: var(--state-waiting); }
+.swatch-eating { background: var(--state-eating); }
+.swatch-blocked { background: var(--state-blocked); }
+
+/* Calm Single-Strip Event Explainer */
+.narrative-strip {
+    background: var(--bg-subtle);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.narrative-headline {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.narrative-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.narrative-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.next-event-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* Right Inspector Tabs */
+.inspector-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    background: var(--bg-muted);
+    border-radius: 8px;
+}
+
+.inspector-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.inspector-tab-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.inspector-tab-panel {
+    display: none;
+}
+
+.inspector-tab-panel.active {
+    display: block;
+}
+
+.fork-status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 490px;
+    overflow-y: auto;
+}
+
+.wfg-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-light);
+}
+
+.wfg-box h5 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+/* View 2: Analytics */
+.hero-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.hero-kpi {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 550;
+}
+
+.kpi-value {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.meta-metrics-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 20px;
+}
+
+.meta-metrics-strip > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.meta-metrics-strip span {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.meta-metrics-strip strong {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--text-primary);
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* View 3: Log */
+.log-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.log-controls select {
+    width: auto;
+    min-width: 140px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+}
+
+.log-stream-tall {
+    max-height: 62vh;
+}
+
+/* View 4: Compare & Learn */
+.comparison-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.edu-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+}
+
+.edu-lead {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.edu-body {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.coffman-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}

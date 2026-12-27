@@ -1,0 +1,77 @@
+/* ==========================================================================
+   responsive.css
+   Responsive breakpoints for the tabbed simulator layout.
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+    .workspace-grid {
+        grid-template-columns: 245px 1fr;
+    }
+
+    .inspector-panel {
+        grid-column: 1 / -1;
+    }
+
+    .hero-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 860px) {
+    .nav-inner {
+        flex-wrap: wrap;
+        padding: 10px 16px;
+    }
+
+    .brand-subtitle {
+        display: none;
+    }
+
+    .view-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .view-tab-btn {
+        flex: 1;
+        padding: 6px 8px;
+        font-size: 12.5px;
+    }
+
+    .workspace-grid,
+    .charts-grid,
+    .edu-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .app-main {
+        padding: 14px 12px 28px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .hero-kpi-grid,
+    .coffman-grid,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .playback-bar {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

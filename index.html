@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dining Philosophers OS Simulator</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/simulation.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+    <!-- Minimal Sticky Top Bar with View Switcher -->
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="brand-group">
+                <span class="brand-title">Dining Philosophers</span>
+                <span class="brand-subtitle">OS Concurrency Simulator</span>
+            </div>
+
+            <nav class="view-tabs" role="tablist" aria-label="App views">
+                <button type="button" class="view-tab-btn active" data-view="workspace" role="tab" aria-selected="true">
+                    Simulator
+                </button>
+                <button type="button" class="view-tab-btn" data-view="analytics" role="tab" aria-selected="false">
+                    Analytics
+                </button>
+                <button type="button" class="view-tab-btn" data-view="logs" role="tab" aria-selected="false">
+                    Log
+                </button>
+                <button type="button" class="view-tab-btn" data-view="compare" role="tab" aria-selected="false">
+                    Compare &amp; Learn
+                </button>
+            </nav>
+
+            <div class="nav-status-group">
+                <span id="navStatusBadge" class="status-badge status-ready" role="status" aria-live="polite">Ready</span>
+                <span id="navClock" class="clock-pill">t = 0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- Global Alerts (Visible Only When Triggered) -->
+        <div id="deadlockBanner" class="alert-banner alert-deadlock hidden" role="alert">
+            <div class="alert-title-row">
+                <strong>Deadlock Detected</strong>
+                <span id="deadlockCycleText" class="alert-cycle-badge"></span>
+            </div>
+            <p id="deadlockExplanation"></p>
+            <div id="deadlockBreakdown" class="cycle-chips-wrap"></div>
+        </div>
+
+        <div id="starvationBanner" class="alert-banner alert-starvation hidden" role="status" aria-live="polite">
+            <div class="alert-title-row">
+                <strong>Starvation Warning</strong>
+            </div>
+            <p id="starvationMessage"></p>
+        </div>
+
+        <!-- ===============================================================
+             VIEW 1: FOCUSED SIMULATOR WORKSPACE
+             =============================================================== -->
+        <section id="workspace" class="view-panel active" data-view-panel="workspace">
+            <div class="workspace-grid">
+                <!-- Left: Streamlined Settings -->
+                <aside class="panel sidebar-panel" aria-label="Simulation Settings">
+                    <div class="control-group">
+                        <label class="control-label" for="stopConditionSelect">Stop After</label>
+                        <select id="stopConditionSelect">
+                            <option value="meals:15" selected>15 Total Meals</option>
+                            <option value="meals:30">30 Total Meals</option>
+                            <option value="ticks:50">50 Simulation Ticks</option>
+                            <option value="ticks:100">100 Simulation Ticks</option>
+                            <option value="unlimited">Endless (Manual Stop)</option>
+                        </select>
+                    </div>
+                    <h2 class="panel-title">Setup</h2>
+
+                    <div class="control-group">
+                        <label class="control-label" for="algorithmSelect">Algorithm</label>
+                        <select id="algorithmSelect"></select>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="modeSelect">Scenario</label>
+                        <select id="modeSelect">
+                            <option value="deterministic">Deterministic (Repeatable)</option>
+                            <option value="random">Random Timing</option>
+                            <option value="deadlock-demo">Deadlock Demo</option>
+                            <option value="starvation-demo">Starvation Demo</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="philosopherCountInput">
+                            <span>Philosophers</span>
+                            <span id="philosopherCountValue" class="control-value">5</span>
+                        </label>
+                        <input id="philosopherCountInput" type="range" min="2" max="10" step="1" value="5" />
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="speedSelect">Speed</label>
+                        <select id="speedSelect">
+                            <option value="slow">Slow</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="fast">Fast</option>
+                        </select>
+                    </div>
+
+                    <details class="advanced-drawer">
+                        <summary>Quick Demos &amp; Threshold</summary>
+                        <div class="drawer-body">
+                            <div class="control-group">
+                                <label class="control-label" for="starvationThresholdInput">
+                                    <span>Starvation Threshold</span>
+                                    <span id="starvationThresholdValue" class="control-value">12 ticks</span>
+                                </label>
+                                <input id="starvationThresholdInput" type="range" min="4" max="50" step="1" value="12" />
+                            </div>
+                            <div class="drawer-actions">
+                                <button id="btnDemoDeadlock" type="button" class="btn btn-outline btn-sm">
+                                    Deadlock Demo (Naive)
+                                </button>
+                                <button id="btnDemoStarvation" type="button" class="btn btn-outline btn-sm">
+                                    Starvation Demo (P1)
+                                </button>
+                            </div>
+                            <p id="configHelperText" class="helper-text"></p>
+                        </div>
+                    </details>
+                </aside>
+
+                <!-- Center: Hero Table + Clean Playback Bar -->
+                <div class="panel stage-panel">
+                    <div class="playback-bar">
+                        <div class="playback-primary">
+                            <button id="btnStart" type="button" class="btn btn-primary">Start</button>
+                            <button id="btnPause" type="button" class="btn btn-secondary" disabled>Pause</button>
+                            <button id="btnResume" type="button" class="btn btn-success" disabled>Resume</button>
+                            <button id="btnStep" type="button" class="btn btn-outline">Step</button>
+                        </div>
+                        <button id="btnReset" type="button" class="btn btn-ghost">Reset</button>
+                    </div>
+
+                    <div id="tableContainer" class="table-stage-wrap"></div>
+
+                    <div class="legend-bar" aria-label="Philosopher state legend">
+                        <span class="legend-item"><span class="legend-swatch swatch-thinking"></span>Thinking</span>
+                        <span class="legend-item"><span class="legend-swatch swatch-hungry"></span>Hungry</span>
+                        <span class="legend-item"><span class="legend-swatch swatch-waiting"></span>Waiting</span>
+                        <span class="legend-item"><span class="legend-swatch swatch-eating"></span>Eating</span>
+                        <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>Blocked</span>
+                    </div>
+
+                    <!-- Calm Single-Strip Event Explainer -->
+                    <div class="narrative-strip" aria-live="polite">
+                        <div class="narrative-main">
+                            <p id="narrativeWhat" class="narrative-headline">Simulation ready at tick t = 0.</p>
+                            <p id="narrativeWhy" class="narrative-sub"></p>
+                        </div>
+                        <div class="narrative-footer">
+                            <span id="narrativeNext"></span>
+                            <span id="nextEventPreview" class="next-event-tag"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Clean Tabbed Inspector -->
+                <aside class="panel inspector-panel" aria-label="Live Inspector">
+                    <div class="inspector-tabs" role="tablist">
+                        <button type="button" class="inspector-tab-btn active" data-tab="philosopher" role="tab" aria-selected="true">
+                            Philosopher
+                        </button>
+                        <button type="button" class="inspector-tab-btn" data-tab="forks" role="tab" aria-selected="false">
+                            Forks
+                        </button>
+                        <button type="button" class="inspector-tab-btn" data-tab="algorithm" role="tab" aria-selected="false">
+                            WFG
+                        </button>
+                    </div>
+
+                    <div class="inspector-tab-panel active" data-panel="philosopher" role="tabpanel">
+                        <div id="philosopherDetails"></div>
+                    </div>
+
+                    <div class="inspector-tab-panel" data-panel="forks" role="tabpanel">
+                        <div id="forkStatusList" class="fork-status-list"></div>
+                    </div>
+
+                    <div class="inspector-tab-panel" data-panel="algorithm" role="tabpanel">
+                        <div id="algorithmStatusPanel"></div>
+                        <div class="wfg-box">
+                            <h5>Wait-For Graph</h5>
+                            <div id="wfgContainer"></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 2: ANALYTICS & CHARTS
+             =============================================================== -->
+        <section id="analytics" class="view-panel" data-view-panel="analytics">
+            <div class="hero-kpi-grid">
+                <div class="hero-kpi"><span class="kpi-label">Meals Completed</span><span id="statMeals" class="kpi-value">0</span></div>
+                <div class="hero-kpi"><span class="kpi-label">Avg Wait Time</span><span id="statAvgWait" class="kpi-value">0 t</span></div>
+                <div class="hero-kpi"><span class="kpi-label">Fork Utilization</span><span id="statUtilization" class="kpi-value">0%</span></div>
+                <div class="hero-kpi"><span class="kpi-label">Meal Fairness (Jain)</span><span id="statFairness" class="kpi-value">1</span></div>
+            </div>
+
+            <!-- Quiet Secondary Metrics Strip -->
+            <div class="meta-metrics-strip">
+                <div><span>Clock</span><strong id="statSimTime">0 ticks</strong></div>
+                <div><span>Eating</span><strong id="statEating">0</strong></div>
+                <div><span>Hungry</span><strong id="statHungry">0</strong></div>
+                <div><span>Waiting</span><strong id="statWaiting">0</strong></div>
+                <div><span>Free Forks</span><strong id="statAvailForks">5</strong></div>
+                <div><span>Busy Forks</span><strong id="statOccForks">0</strong></div>
+                <div><span>Alloc / Rel</span><strong><span id="statAllocations">0</span> / <span id="statReleases">0</span></strong></div>
+                <div><span>Max Wait</span><strong id="statMaxWait">0 t</strong></div>
+                <div><span>Deadlocks</span><strong id="statDeadlocks">0</strong></div>
+                <div><span>Starvation</span><strong id="statStarvation">0</strong></div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="panel">
+                    <h3 class="panel-title">Meals per Philosopher</h3>
+                    <div id="mealsChart"></div>
+                </div>
+                <div class="panel">
+                    <h3 class="panel-title">Total Waiting Time (Ticks)</h3>
+                    <div id="waitingChart"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">Per-Philosopher Breakdown</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Philosopher</th>
+                                <th>State</th>
+                                <th>Meals</th>
+                                <th>Current Wait</th>
+                                <th>Total Wait</th>
+                                <th>Max Wait</th>
+                            </tr>
+                        </thead>
+                        <tbody id="perPhilTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 3: EXECUTION LOG
+             =============================================================== -->
+        <section id="logs" class="view-panel" data-view-panel="logs">
+            <div class="panel">
+                <div class="panel-header-row">
+                    <div>
+                        <h2 class="panel-title">Execution Log</h2>
+                        <span id="logCountLabel" class="subtle-meta">0 shown</span>
+                    </div>
+                    <div class="log-controls">
+                        <select id="logPhilosopherFilter" aria-label="Filter log by philosopher">
+                            <option value="all">All Philosophers</option>
+                        </select>
+                        <select id="logTypeFilter" aria-label="Filter log by event type">
+                            <option value="all">All Types</option>
+                            <option value="STATE">STATE</option>
+                            <option value="REQUEST">REQUEST</option>
+                            <option value="ALLOCATE">ALLOCATE</option>
+                            <option value="RELEASE">RELEASE</option>
+                            <option value="WAIT">WAIT</option>
+                            <option value="EAT">EAT</option>
+                            <option value="DEADLOCK">DEADLOCK</option>
+                            <option value="STARVATION">STARVATION</option>
+                            <option value="SYSTEM">SYSTEM</option>
+                        </select>
+                        <button id="btnClearLog" type="button" class="btn btn-ghost btn-sm">Clear</button>
+                    </div>
+                </div>
+                <div id="executionLogBody" class="log-stream log-stream-tall" aria-live="off"></div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             VIEW 4: COMPARE & OS CONCEPTS
+             =============================================================== -->
+        <section id="compare" class="view-panel" data-view-panel="compare">
+            <div class="panel">
+                <div class="panel-header-row">
+                    <div>
+                        <h2 class="panel-title">Algorithm Benchmark</h2>
+                        <p id="comparisonNote" class="subtle-meta">Run all 5 algorithms under identical seeds to compare real metrics.</p>
+                    </div>
+                    <div class="comparison-actions">
+                        <button id="btnRecordRun" type="button" class="btn btn-outline btn-sm">Record Run</button>
+                        <button id="btnRunBenchmark" type="button" class="btn btn-primary btn-sm">Run 5-Algo Benchmark</button>
+                        <button id="btnClearComparison" type="button" class="btn btn-ghost btn-sm">Clear</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>N</th>
+                                <th>Mode</th>
+                                <th>Clock</th>
+                                <th>Meals</th>
+                                <th>Avg Wait</th>
+                                <th>Util.</th>
+                                <th>Peak</th>
+                                <th>Deadlocks</th>
+                                <th>Fairness</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="edu-grid">
+                <div class="panel">
+                    <div class="panel-header-row">
+                        <h3 id="algoExplainTitle" class="panel-title">Naive (Left Then Right)</h3>
+                        <span id="algoExplainRisk" class="risk-badge">High</span>
+                    </div>
+                    <p id="algoExplainSummary" class="edu-lead"></p>
+                    <p id="algoExplainHow" class="edu-body"></p>
+                    <div class="analogy-box">
+                        <strong>Analogy:</strong> <span id="algoExplainAnalogy"></span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel-title">Coffman Deadlock Conditions (Live)</h3>
+                    <div class="coffman-grid">
+                        <div id="condMutual" class="coffman-card">
+                            <h4>1. Mutual Exclusion</h4>
+                            <p>One owner per fork.</p>
+                            <span class="cond-state">Idle</span>
+                        </div>
+                        <div id="condHoldWait" class="coffman-card">
+                            <h4>2. Hold &amp; Wait</h4>
+                            <p>Holding 1 fork while waiting.</p>
+                            <span class="cond-state">Not active</span>
+                        </div>
+                        <div id="condNoPreempt" class="coffman-card">
+                            <h4>3. No Preemption</h4>
+                            <p>Forks aren't forcibly taken.</p>
+                            <span class="cond-state">Idle</span>
+                        </div>
+                        <div id="condCircular" class="coffman-card">
+                            <h4>4. Circular Wait</h4>
+                            <p>Closed waiting ring.</p>
+                            <span class="cond-state">None</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">Strategy Reference Matrix</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Strategy</th>
+                                <th>Deadlock Risk</th>
+                                <th>Mutual Exclusion</th>
+                                <th>Concurrency</th>
+                                <th>Strengths</th>
+                                <th>Limitations</th>
+                            </tr>
+                        </thead>
+                        <tbody id="algoReferenceBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="feedbackToast" class="feedback-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
