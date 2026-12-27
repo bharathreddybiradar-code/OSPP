@@ -8,9 +8,65 @@
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/simulation.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .app-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Show all 4 sections together on one page */
+        .view-panel {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            scroll-margin-top: 76px;
+        }
+
+        #analytics,
+        #compare {
+            display: flex !important;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .section-divider-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Top bar links styled as quick-jump navigation */
+        .view-tabs a.view-tab-link {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #334155;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .view-tabs a.view-tab-link:hover,
+        .view-tabs a.view-tab-link:focus-visible {
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f172a;
+            outline: none;
+        }
+    </style>
 </head>
 <body>
-    <!-- Minimal Sticky Top Bar with View Switcher -->
+    <!-- Minimal Sticky Top Bar with Quick-Jump Links -->
     <header class="top-nav">
         <div class="nav-inner">
             <div class="brand-group">
@@ -18,19 +74,11 @@
                 <span class="brand-subtitle">OS Concurrency Simulator</span>
             </div>
 
-            <nav class="view-tabs" role="tablist" aria-label="App views">
-                <button type="button" class="view-tab-btn active" data-view="workspace" role="tab" aria-selected="true">
-                    Simulator
-                </button>
-                <button type="button" class="view-tab-btn" data-view="analytics" role="tab" aria-selected="false">
-                    Analytics
-                </button>
-                <button type="button" class="view-tab-btn" data-view="logs" role="tab" aria-selected="false">
-                    Log
-                </button>
-                <button type="button" class="view-tab-btn" data-view="compare" role="tab" aria-selected="false">
-                    Compare &amp; Learn
-                </button>
+            <nav class="view-tabs" aria-label="Jump to section">
+                <a href="#workspace" class="view-tab-link">Simulator</a>
+                <a href="#analytics" class="view-tab-link">Analytics</a>
+                <a href="#logs" class="view-tab-link">Log</a>
+                <a href="#compare" class="view-tab-link">Compare &amp; Learn</a>
             </nav>
 
             <div class="nav-status-group">
@@ -59,7 +107,7 @@
         </div>
 
         <!-- ===============================================================
-             VIEW 1: FOCUSED SIMULATOR WORKSPACE
+             SECTION 1: FOCUSED SIMULATOR WORKSPACE
              =============================================================== -->
         <section id="workspace" class="view-panel active" data-view-panel="workspace">
             <div class="workspace-grid">
@@ -201,9 +249,11 @@
         </section>
 
         <!-- ===============================================================
-             VIEW 2: ANALYTICS & CHARTS
+             SECTION 2: ANALYTICS & CHARTS
              =============================================================== -->
-        <section id="analytics" class="view-panel" data-view-panel="analytics">
+        <section id="analytics" class="view-panel active" data-view-panel="analytics">
+            <h2 class="section-divider-title">Analytics</h2>
+
             <div class="hero-kpi-grid">
                 <div class="hero-kpi"><span class="kpi-label">Meals Completed</span><span id="statMeals" class="kpi-value">0</span></div>
                 <div class="hero-kpi"><span class="kpi-label">Avg Wait Time</span><span id="statAvgWait" class="kpi-value">0 t</span></div>
@@ -257,9 +307,9 @@
         </section>
 
         <!-- ===============================================================
-             VIEW 3: EXECUTION LOG
+             SECTION 3: EXECUTION LOG
              =============================================================== -->
-        <section id="logs" class="view-panel" data-view-panel="logs">
+        <section id="logs" class="view-panel active" data-view-panel="logs">
             <div class="panel">
                 <div class="panel-header-row">
                     <div>
@@ -290,13 +340,15 @@
         </section>
 
         <!-- ===============================================================
-             VIEW 4: COMPARE & OS CONCEPTS
+             SECTION 4: COMPARE & OS CONCEPTS
              =============================================================== -->
-        <section id="compare" class="view-panel" data-view-panel="compare">
+        <section id="compare" class="view-panel active" data-view-panel="compare">
+            <h2 class="section-divider-title">Compare &amp; Learn</h2>
+
             <div class="panel">
                 <div class="panel-header-row">
                     <div>
-                        <h2 class="panel-title">Algorithm Benchmark</h2>
+                        <h3 class="panel-title">Algorithm Benchmark</h3>
                         <p id="comparisonNote" class="subtle-meta">Run all 5 algorithms under identical seeds to compare real metrics.</p>
                     </div>
                     <div class="comparison-actions">
